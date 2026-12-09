@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaksi Spontan Kimia — Termodinamika & Simulator Gibbs</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .hero-bg {
+      background-image:
+        radial-gradient(circle at 80% 30%, rgba(20, 184, 166, 0.18), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.16), transparent 50%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-teal-500/30">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center font-extrabold text-slate-950 text-sm shadow-lg shadow-teal-500/20">
+          ΔG
+        </div>
+        <div>
+          <span class="font-bold text-slate-100 tracking-tight text-base sm:text-lg block leading-none">KimiaSpontan</span>
+          <span class="text-[11px] text-teal-400 font-medium hidden sm:block">Termodinamika &amp; Elektrokimia</span>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="Navigasi Utama">
+        <button type="button" data-tab="materi" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition bg-teal-500/15 text-teal-300 border border-teal-500/30">
+          Materi Inti
+        </button>
+        <button type="button" data-tab="simulator" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent">
+          Simulator ΔG
+        </button>
+        <button type="button" data-tab="kuis" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent">
+          Kuis Interaktif
+        </button>
+        <button type="button" data-tab="github" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent">
+          Upload ke GitHub
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button type="button" id="mobile-menu-toggle" class="md:hidden px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm font-medium" aria-expanded="false" aria-controls="mobile-nav">
+        Menu ☰
+      </button>
+    </div>
+
+    <!-- Mobile Nav -->
+    <nav id="mobile-nav" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-1.5" aria-label="Navigasi Seluler">
+      <button type="button" data-tab="materi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium bg-teal-500/15 text-teal-300 border border-teal-500/30">
+        Materi Inti
+      </button>
+      <button type="button" data-tab="simulator" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 border border-transparent">
+        Simulator ΔG
+      </button>
+      <button type="button" data-tab="kuis" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 border border-transparent">
+        Kuis Interaktif
+      </button>
+      <button type="button" data-tab="github" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 border border-transparent">
+        Upload ke GitHub
+      </button>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden border-b border-slate-800 hero-bg">
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/30 mb-4">
+          Termodinamika Kimia • Siap GitHub Pages
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          Memahami Reaksi Spontan Kimia
+        </h1>
+        <p class="mt-3 sm:mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+          Pelajari mengapa suatu reaksi kimia dapat berlangsung dengan sendirinya melalui konsep Entalpi (ΔH), Entropi (ΔS), Energi Bebas Gibbs (ΔG), dan Potensial Sel Volta.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button type="button" id="cta-simulator" class="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-teal-500/20">
+            Coba Simulator ΔG →
+          </button>
+          <button type="button" id="cta-kuis" class="px-5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 transition">
+            Uji Pemahaman (Kuis)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- TAB 1: MATERI INTI -->
+    <section id="tab-materi" class="tab-panel active space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <article class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center gap-2 text-teal-400 font-semibold text-sm mb-2">
+            <span>⚡</span> Pengertian Reaksi Spontan
+          </div>
+          <h2 class="text-xl font-bold text-white mb-2">Apa itu Reaksi Spontan?</h2>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            <strong>Reaksi spontan</strong> adalah reaksi kimia atau proses fisika yang berlangsung dengan sendirinya ke arah pembentukan produk tanpa memerlukan pasokan energi luar terus-menerus begitu reaksi dimulai. Contohnya adalah perkaratan besi, pembakaran kayu setelah disulut, dan melelehnya es pada suhu ruang.
+          </p>
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+            <strong class="text-amber-300">Catatan Penting:</strong> Kata <em>"spontan"</em> dalam termodinamika berarti <strong>layak terjadi secara energi</strong>, bukan berarti reaksi berlangsung cepat! Pelapukan intan menjadi grafit spontan pada suhu ruang, tetapi kecepatannya sangat lambat karena energi aktivasi (E<sub>a</sub>) tinggi.
+          </div>
+        </article>
+
+        <article class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center gap-2 text-indigo-400 font-semibold text-sm mb-2">
+            <span>📐</span> Kriteria Utama
+          </div>
+          <h2 class="text-xl font-bold text-white mb-2">Energi Bebas Gibbs (ΔG)</h2>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Josiah Willard Gibbs merumuskan fungsi termodinamika yang menggabungkan entalpi (ΔH), entropi (ΔS), dan suhu mutlak (T dalam Kelvin) pada tekanan dan suhu tetap:
+          </p>
+          <div class="my-4 p-4 rounded-xl bg-gradient-to-r from-indigo-950/80 to-teal-950/60 border border-indigo-500/30 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-wide text-white">
+              ΔG = ΔH − T·ΔS
+            </div>
+          </div>
+          <ul class="space-y-1.5 text-sm text-slate-300">
+            <li><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 mr-2"></span><strong>ΔG &lt; 0</strong>: Reaksi <strong>spontan</strong> (eksergonik).</li>
+            <li><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-2"></span><strong>ΔG = 0</strong>: Sistem berada pada <strong>kesetimbangan</strong>.</li>
+            <li><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-400 mr-2"></span><strong>ΔG &gt; 0</strong>: Reaksi <strong>tidak spontan</strong> (endergonik); reaksi kebalikannya yang spontan.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-white mb-2">1. Perubahan Entalpi (ΔH)</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Mengukur kalor yang dilepas atau diserap sistem pada tekanan tetap. Secara alamiah, sistem cenderung menuju keadaan energi lebih rendah (<strong>eksoterm, ΔH &lt; 0</strong>). Namun, beberapa proses endoterm (ΔH &gt; 0) seperti pelarutan amonium nitrat tetap dapat spontan jika didorong oleh kenaikan entropi.
+          </p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-white mb-2">2. Perubahan Entropi (ΔS)</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Mengukur tingkat ketidakteraturan (penyebaran energi/partikel) dalam sistem. Menurut Hukum II Termodinamika, proses spontan meningkatkan entropi total alam semesta (ΔS<sub>semesta</sub> &gt; 0). Perubahan fase padat → cair → gas atau reaksi yang menghasilkan lebih banyak mol gas memiliki <strong>ΔS &gt; 0</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+        <h2 class="text-xl font-bold text-white mb-1">Pengaruh Tanda ΔH, ΔS, dan Suhu (T)</h2>
+        <p class="text-sm text-slate-400 mb-4">Empat kombinasi tanda termodinamika yang menentukan spontanitas reaksi kimia.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-300">
+                <th class="py-3 px-4 font-semibold">ΔH</th>
+                <th class="py-3 px-4 font-semibold">ΔS</th>
+                <th class="py-3 px-4 font-semibold">Kriteria Spontanitas (ΔG &lt; 0)</th>
+                <th class="py-3 px-4 font-semibold">Contoh Reaksi Nyata</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-200">
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3 px-4 font-semibold text-emerald-400">Negatif (−)</td>
+                <td class="py-3 px-4 font-semibold text-emerald-400">Positif (+)</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300">Spontan pada semua suhu</span></td>
+                <td class="py-3 px-4 text-slate-300">2O<sub>3</sub>(g) → 3O<sub>2</sub>(g)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3 px-4 font-semibold text-rose-400">Positif (+)</td>
+                <td class="py-3 px-4 font-semibold text-rose-400">Negatif (−)</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300">Tidak pernah spontan</span></td>
+                <td class="py-3 px-4 text-slate-300">3O<sub>2</sub>(g) → 2O<sub>3</sub>(g)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3 px-4 font-semibold text-emerald-400">Negatif (−)</td>
+                <td class="py-3 px-4 font-semibold text-rose-400">Negatif (−)</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300">Spontan pada suhu rendah</span></td>
+                <td class="py-3 px-4 text-slate-300">N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3 px-4 font-semibold text-rose-400">Positif (+)</td>
+                <td class="py-3 px-4 font-semibold text-emerald-400">Positif (+)</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300">Spontan pada suhu tinggi</span></td>
+                <td class="py-3 px-4 text-slate-300">CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="text-xs font-semibold uppercase tracking-wider text-teal-400">Koneksi Elektrokimia</span>
+            <h2 class="text-xl font-bold text-white">Reaksi Redoks Spontan pada Sel Volta</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Dalam sel elektrokimia, reaksi redoks berlangsung spontan jika potensial sel standar bernilai positif (<strong>E°<sub>sel</sub> &gt; 0</strong>). Hubungannya dengan energi bebas Gibbs dinyatakan sebagai <strong>ΔG° = −n·F·E°<sub>sel</sub></strong> (dengan <em>n</em> = jumlah mol elektron dan <em>F</em> = 96.485 C/mol).
+            </p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 shrink-0 lg:w-80">
+            <div class="text-xs text-slate-400 font-medium mb-1">Contoh: Sel Daniell (25 °C)</div>
+            <div class="text-sm font-semibold text-white">Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s)</div>
+            <div class="mt-2 text-xs text-slate-300 space-y-1">
+              <div>E°<sub>katoda</sub> (Cu<sup>2+</sup>/Cu) = +0,34 V</div>
+              <div>E°<sub>anoda</sub> (Zn<sup>2+</sup>/Zn) = −0,76 V</div>
+              <div class="pt-1 text-emerald-400 font-bold">E°<sub>sel</sub> = +1,10 V (&gt; 0 → Spontan)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULATOR DELTA G -->
+    <section id="tab-simulator" class="tab-panel space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-white">Simulator Energi Bebas Gibbs (ΔG)</h2>
+            <p class="text-sm text-slate-400">Pilih preset reaksi nyata atau ubah nilai ΔH, ΔS, dan suhu T untuk mengamati titik transisi spontanitas.</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="preset-buttons">
+            <button type="button" data-preset="ozone_decomp" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40 transition">
+              2O₃ → 3O₂
+            </button>
+            <button type="button" data-preset="haber" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+              N₂ + 3H₂ → 2NH₃
+            </button>
+            <button type="button" data-preset="caco3" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+              CaCO₃ → CaO + CO₂
+            </button>
+            <button type="button" data-preset="ozone_form" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+              3O₂ → 2O₃
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-5 bg-slate-950/70 border border-slate-800 rounded-xl p-5">
+            <div>
+              <div class="flex justify-between text-sm mb-1.5">
+                <label for="input-dh" class="font-semibold text-slate-200">Entalpi (ΔH)</label>
+                <span class="font-mono text-teal-300 font-semibold"><span id="val-dh">-285.0</span> kJ</span>
+              </div>
+              <input id="input-dh" type="range" min="-400" max="400" step="0.5" value="-285" class="w-full accent-teal-400 cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1.5">
+                <label for="input-ds" class="font-semibold text-slate-200">Entropi (ΔS)</label>
+                <span class="font-mono text-indigo-300 font-semibold"><span id="val-ds">137.4</span> J/K</span>
+              </div>
+              <input id="input-ds" type="range" min="-300" max="300" step="0.1" value="137.4" class="w-full accent-indigo-400 cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1.5">
+                <label for="input-temp" class="font-semibold text-slate-200">Suhu (T)</label>
+                <span class="font-mono text-amber-300 font-semibold"><span id="val-temp">298</span> K (<span id="val-temp-c">24.9</span> °C)</span>
+              </div>
+              <input id="input-temp" type="range" min="100" max="1800" step="1" value="298" class="w-full accent-amber-400 cursor-pointer">
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Hasil Perhitungan</span>
+                <span id="status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  Spontan (ΔG &lt; 0)
+                </span>
+              </div>
+              <div class="text-3xl font-extrabold text-white font-mono">
+                ΔG = <span id="val-dg">-325.9</span> kJ
+              </div>
+              <p id="transition-info" class="text-xs text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-950/70 border border-slate-800 rounded-xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-slate-200">Kurva ΔG terhadap Suhu T (100 K – 1800 K)</h3>
+              <span class="text-xs text-slate-400">Garis putus-putus: ΔG = 0</span>
+            </div>
+            <div class="relative h-72 w-full flex-1">
+              <canvas id="gibbsChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KUIS INTERAKTIF -->
+    <section id="tab-kuis" class="tab-panel">
+      <div class="max-w-3xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-xl font-bold text-white">Kuis Uji Pemahaman</h2>
+            <p class="text-sm text-slate-400">5 soal pilihan ganda seputar reaksi spontan dan termodinamika.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Skor Anda</span>
+            <span id="quiz-score" class="text-xl font-extrabold text-teal-400">0 / 5</span>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="space-y-6"></div>
+
+        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+          <span id="quiz-summary" class="text-sm text-slate-300">Pilih jawaban pada setiap soal untuk melihat pembahasan langsung.</span>
+          <button type="button" id="reset-quiz-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-white border border-slate-700 transition">
+            Ulangi Kuis
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PANDUAN GITHUB PAGES -->
+    <section id="tab-github" class="tab-panel">
+      <div class="max-w-4xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-teal-400">Publikasi Web Gratis</span>
+          <h2 class="text-2xl font-bold text-white mt-1">Cara Menayangkan Kode Ini di GitHub Pages</h2>
+          <p class="text-sm text-slate-300 mt-2">
+            Seluruh materi, simulator, dan kuis pada halaman ini sudah dikemas dalam satu file HTML mandiri (<code class="px-1.5 py-0.5 rounded bg-slate-800 text-teal-300">index.html</code>) sehingga bisa langsung di-hosting gratis lewat GitHub Pages tanpa perlu server tambahan.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="text-teal-400 font-bold text-sm mb-1">Langkah 1 — Buat Repositori Baru</div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Masuk ke akun GitHub Anda, klik ikon <strong>+</strong> di pojok kanan atas lalu pilih <strong>New repository</strong>. Beri nama misalnya <code class="text-teal-300">reaksi-spontan-kimia</code>, atur ke <strong>Public</strong>, lalu klik <strong>Create repository</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="text-teal-400 font-bold text-sm mb-1">Langkah 2 — Unggah File index.html</div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Di halaman repositori baru, klik <strong>uploading an existing file</strong>. Pastikan file yang Anda unggah bernama tepat <code class="text-teal-300">index.html</code>, seret ke area unggah, lalu klik <strong>Commit changes</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="text-teal-400 font-bold text-sm mb-1">Langkah 3 — Aktifkan GitHub Pages</div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Buka tab <strong>Settings</strong> di repositori Anda, pilih menu <strong>Pages</strong> di sidebar kiri. Pada bagian <em>Branch</em>, ubah dari <code class="text-slate-400">None</code> ke <code class="text-teal-300">main</code> (folder <code class="text-teal-300">/ (root)</code>) lalu klik <strong>Save</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="text-teal-400 font-bold text-sm mb-1">Langkah 4 — Akses Link Website</div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Tunggu 1–2 menit lalu muat ulang halaman <strong>Settings → Pages</strong>. Tautan web aktif Anda akan muncul di bagian atas dengan format <code class="text-teal-300">https://username.github.io/reaksi-spontan-kimia/</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    Materi Reaksi Spontan Kimia • Termodinamika &amp; Energi Bebas Gibbs
+  </footer>
+
+  <script>
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const mobileNav = document.getElementById('mobile-nav');
+    const mobileToggle = document.getElementById('mobile-menu-toggle');
+
+    function switchTab(tabName) {
+      tabPanels.forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+      });
+      navButtons.forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.classList.add('bg-teal-500/15', 'text-teal-300', 'border-teal-500/30');
+          btn.classList.remove('text-slate-300', 'border-transparent');
+        } else {
+          btn.classList.remove('bg-teal-500/15', 'text-teal-300', 'border-teal-500/30');
+          btn.classList.add('text-slate-300', 'border-transparent');
+        }
+      });
+      mobileNav.classList.add('hidden');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+      if (tabName === 'simulator' && gibbsChart) {
+        gibbsChart.resize();
+      }
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    mobileToggle.addEventListener('click', () => {
+      const isHidden = mobileNav.classList.toggle('hidden');
+      mobileToggle.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.getElementById('cta-simulator').addEventListener('click', () => switchTab('simulator'));
+    document.getElementById('cta-kuis').addEventListener('click', () => switchTab('kuis'));
+
+    const presets = {
+      ozone_decomp: { dh: -285.0, ds: 137.4, temp: 298 },
+      haber: { dh: -92.22, ds: -198.9, temp: 298 },
+      caco3: { dh: 177.8, ds: 160.5, temp: 1200 },
+      ozone_form: { dh: 285.0, ds: -137.4, temp: 298 }
+    };
+
+    const inputDh = document.getElementById('input-dh');
+    const inputDs = document.getElementById('input-ds');
+    const inputTemp = document.getElementById('input-temp');
+    const valDh = document.getElementById('val-dh');
+    const valDs = document.getElementById('val-ds');
+    const valTemp = document.getElementById('val-temp');
+    const valTempC = document.getElementById('val-temp-c');
+    const valDg = document.getElementById('val-dg');
+    const statusBadge = document.getElementById('status-badge');
+    const transitionInfo = document.getElementById('transition-info');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
+    let gibbsChart = null;
+
+    function initChart() {
+      const ctx = document.getElementById('gibbsChart').getContext('2d');
+      gibbsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'ΔG (kJ)',
+              data: [],
+              borderColor: '#2dd4bf',
+              backgroundColor: 'rgba(45, 212, 191, 0.12)',
+              borderWidth: 2.5,
+              tension: 0,
+              fill: true,
+              pointRadius: 0
+            },
+            {
+              label: 'Kesetimbangan (ΔG = 0)',
+              data: [],
+              borderColor: '#64748b',
+              borderWidth: 1.5,
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'Suhu Aktif',
+              data: [],
+              borderColor: '#fbbf24',
+              backgroundColor: '#fbbf24',
+              pointRadius: 6,
+              pointHoverRadius: 7,
+              showLine: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Suhu T (K)', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(148, 163, 184, 0.1)' }
+            },
+            y: {
+              title: { display: true, text: 'ΔG (kJ)', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(148, 163, 184, 0.1)' }
+            }
+          }
+        }
+      });
+    }
+
+    function updateSimulator() {
+      const dh = parseFloat(inputDh.value);
+      const ds = parseFloat(inputDs.value);
+      const t = parseFloat(inputTemp.value);
+
+      valDh.textContent = dh.toFixed(1);
+      valDs.textContent = ds.toFixed(1);
+      valTemp.textContent = t.toFixed(0);
+      valTempC.textContent = (t - 273.15).toFixed(1);
+
+      const dg = dh - (t * (ds / 1000));
+      valDg.textContent = dg.toFixed(2);
+
+      if (Math.abs(dg) < 0.5) {
+        statusBadge.textContent = 'Kesetimbangan (ΔG ≈ 0)';
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else if (dg < 0) {
+        statusBadge.textContent = 'Spontan (ΔG < 0)';
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        statusBadge.textContent = 'Tidak Spontan (ΔG > 0)';
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+
+      if (dh < 0 && ds > 0) {
+        transitionInfo.textContent = 'Karena ΔH < 0 dan ΔS > 0, reaksi ini selalu spontan pada semua suhu.';
+      } else if (dh > 0 && ds < 0) {
+        transitionInfo.textContent = 'Karena ΔH > 0 dan ΔS < 0, reaksi ini tidak pernah spontan pada suhu berapa pun.';
+      } else if (ds !== 0) {
+        const tTrans = dh / (ds / 1000);
+        if (dh < 0 && ds < 0) {
+          transitionInfo.textContent = 'Suhu transisi T = ' + tTrans.toFixed(1) + ' K. Reaksi spontan hanya jika T < ' + tTrans.toFixed(1) + ' K.';
+        } else {
+          transitionInfo.textContent = 'Suhu transisi T = ' + tTrans.toFixed(1) + ' K. Reaksi spontan hanya jika T > ' + tTrans.toFixed(1) + ' K.';
+        }
+      } else {
+        transitionInfo.textContent = 'Karena ΔS = 0, nilai ΔG tidak bergantung pada suhu (ΔG = ΔH).';
+      }
+
+      const temps = [];
+      const dgValues = [];
+      const zeroLine = [];
+      const activePoint = [];
+      for (let temp = 100; temp <= 1800; temp += 100) {
+        temps.push(temp);
+        dgValues.push(Number((dh - temp * (ds / 1000)).toFixed(2)));
+        zeroLine.push(0);
+        activePoint.push(null);
+      }
+
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      temps.forEach((tv, idx) => {
+        const diff = Math.abs(tv - t);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = idx;
+        }
+      });
+      activePoint[closestIdx] = Number((dh - temps[closestIdx] * (ds / 1000)).toFixed(2));
+
+      if (gibbsChart) {
+        gibbsChart.data.labels = temps;
+        gibbsChart.data.datasets[0].data = dgValues;
+        gibbsChart.data.datasets[1].data = zeroLine;
+        gibbsChart.data.datasets[2].data = activePoint;
+        gibbsChart.update();
+      }
+    }
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        inputDh.value = p.dh;
+        inputDs.value = p.ds;
+        inputTemp.value = p.temp;
+        presetButtons.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40 transition'
+            : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        });
+        updateSimulator();
+      });
+    });
+
+    [inputDh, inputDs, inputTemp].forEach(el => {
+      el.addEventListener('input', () => {
+        presetButtons.forEach(b => {
+          b.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        });
+        updateSimulator();
+      });
+    });
+
+    const quizData = [
+      {
+        q: '1. Suatu reaksi kimia pasti berlangsung spontan pada suhu dan tekanan tetap apabila nilai...',
+        options: ['ΔH > 0', 'ΔG < 0', 'ΔS < 0', 'ΔG > 0'],
+        answer: 1,
+        explain: 'Kriteria utama kespontanan pada suhu dan tekanan tetap adalah Energi Bebas Gibbs negatif (ΔG < 0).'
+      },
+      {
+        q: '2. Reaksi dengan ΔH < 0 dan ΔS > 0 akan bersifat...',
+        options: [
+          'Spontan pada suhu tinggi saja',
+          'Spontan pada suhu rendah saja',
+          'Selalu spontan pada semua suhu',
+          'Tidak pernah spontan'
+        ],
+        answer: 2,
+        explain: 'Dalam ΔG = ΔH − TΔS, jika ΔH negatif dan ΔS positif, suku −TΔS juga negatif sehingga ΔG selalu negatif di semua suhu.'
+      },
+      {
+        q: '3. Dekomposisi batu kapur CaCO₃(s) → CaO(s) + CO₂(g) memiliki ΔH = +177,8 kJ dan ΔS = +160,5 J/K. Kapan reaksi ini spontan?',
+        options: [
+          'Hanya pada suhu tinggi (T > 1107,8 K)',
+          'Hanya pada suhu rendah (T < 1107,8 K)',
+          'Spontan pada suhu kamar 298 K',
+          'Tidak pernah spontan'
+        ],
+        answer: 0,
+        explain: 'Karena ΔH > 0 dan ΔS > 0, reaksi menjadi spontan ketika TΔS > ΔH, yaitu T > 177,8 / 0,1605 ≈ 1107,8 K.'
+      },
+      {
+        q: '4. Mengapa reaksi pembakaran kertas tidak langsung terjadi di suhu kamar meskipun bersifat spontan (ΔG < 0)?',
+        options: [
+          'Karena ΔG bernilai positif pada suhu kamar',
+          'Karena memerlukan energi aktivasi (Ea) untuk memulai reaksi',
+          'Karena entropinya berkurang',
+          'Karena reaksi tersebut endoterm'
+        ],
+        answer: 1,
+        explain: 'Termodinamika (ΔG) menentukan arah spontanitas, sedangkan laju reaksi dikendalikan oleh kinetika dan energi aktivasi (Ea).'
+      },
+      {
+        q: '5. Pada sel Volta, reaksi redoks berlangsung spontan jika potensial sel standar (E°sel) bernilai...',
+        options: ['Sama dengan nol (0 V)', 'Negatif (< 0 V)', 'Positif (> 0 V)', 'Tidak bergantung pada E°sel'],
+        answer: 2,
+        explain: 'Berdasarkan ΔG° = −nFE°sel, nilai E°sel > 0 menghasilkan ΔG° < 0 sehingga reaksi berlangsung spontan.'
+      }
+    ];
+
+    const quizState = new Array(quizData.length).fill(null);
+    const quizContainer = document.getElementById('quiz-container');
+    const quizScoreEl = document.getElementById('quiz-score');
+    const quizSummaryEl = document.getElementById('quiz-summary');
+
+    function renderQuiz() {
+      quizContainer.innerHTML = '';
+      let score = 0;
+      let answeredCount = 0;
+
+      quizData.forEach((item, qIdx) => {
+        const chosen = quizState[qIdx];
+        if (chosen !== null) {
+          answeredCount++;
+          if (chosen === item.answer) score++;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-3';
+
+        const title = document.createElement('p');
+        title.className = 'font-semibold text-white text-sm sm:text-base';
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = optText;
+          let cls = 'text-left px-3.5 py-2.5 rounded-lg text-sm border transition ';
+          if (chosen === null) {
+            cls += 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 hover:border-teal-500/50';
+          } else if (oIdx === item.answer) {
+            cls += 'bg-emerald-500/20 border-emerald-500 text-emerald-200 font-semibold';
+          } else if (oIdx === chosen) {
+            cls += 'bg-rose-500/20 border-rose-500 text-rose-200';
+          } else {
+            cls += 'bg-slate-900/50 border-slate-800 text-slate-500';
+          }
+          btn.className = cls;
+          btn.disabled = chosen !== null;
+          btn.addEventListener('click', () => {
+            quizState[qIdx] = oIdx;
+            renderQuiz();
+          });
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (chosen !== null) {
+          const feedback = document.createElement('div');
+          const isCorrect = chosen === item.answer;
+          feedback.className = isCorrect
+            ? 'text-xs p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-200'
+            : 'text-xs p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200';
+          feedback.textContent = (isCorrect ? 'Benar! ' : 'Kurang tepat. ') + item.explain;
+          card.appendChild(feedback);
+        }
+
+        quizContainer.appendChild(card);
+      });
+
+      quizScoreEl.textContent = score + ' / ' + quizData.length;
+      if (answeredCount === quizData.length) {
+        quizSummaryEl.textContent = 'Kuis selesai! Skor akhir Anda: ' + score + ' dari ' + quizData.length + '.';
+      } else {
+        quizSummaryEl.textContent = 'Terjawab ' + answeredCount + ' dari ' + quizData.length + ' soal.';
+      }
+    }
+
+    document.getElementById('reset-quiz-btn').addEventListener('click', () => {
+      quizState.fill(null);
+      renderQuiz();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initChart();
+      updateSimulator();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
